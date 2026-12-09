@@ -1,0 +1,324 @@
+[
+  {
+    "action": "stage-plant-swap-windows",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "glasshouse-desk",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "glasshouse-desk",
+          "label": "glasshouse-desk public output",
+          "kinds": [
+            "sage"
+          ],
+          "offers": [
+            "mint"
+          ],
+          "districts": [
+            "river"
+          ],
+          "minimum": 1,
+          "from": 1200,
+          "until": 5400
+        },
+        {
+          "key": "north-booth",
+          "label": "north-booth public output",
+          "kinds": [
+            "sage"
+          ],
+          "offers": [
+            "mint"
+          ],
+          "districts": [
+            "river"
+          ],
+          "minimum": 1,
+          "from": 1000,
+          "until": 5900
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-swap-windows",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-swap-roster",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "glasshouse-desk",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-swap-funnel",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "glasshouse-desk",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "sent": 22,
+        "opened": 15,
+        "confirmed": 5,
+        "remaining": 7
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-swap-roster",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-swap-funnel",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "sent": 22,
+        "opened": 19,
+        "confirmed": 13,
+        "remaining": 10,
+        "pending": 2
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "rank-plant-swap-windows",
+    "data": {
+      "scope": "summer-seedlings",
+      "at": 110,
+      "receipt": "result-1",
+      "district": "river",
+      "wanted": "mint",
+      "offered": "sage",
+      "amount": 2,
+      "from": 1800,
+      "until": 4300
+    },
+    "expect": {
+      "selected": "north-booth",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-plant-swap-outcome",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "swap_confirmed"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "north-booth"
+    }
+  },
+  {
+    "action": "ingest-swap-funnel",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "sent": 22,
+        "opened": 8,
+        "confirmed": 13,
+        "remaining": 10,
+        "pending": 2
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "summer-seedlings",
+      "at": 121,
+      "receipt": "degraded",
+      "district": "river",
+      "wanted": "mint",
+      "offered": "sage",
+      "amount": 2,
+      "from": 1800,
+      "until": 4300
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "north-booth",
+          "causes": [
+            "funnel_order"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "rank-plant-swap-windows",
+    "data": {
+      "scope": "summer-seedlings",
+      "at": 121,
+      "receipt": "degraded",
+      "district": "river",
+      "wanted": "mint",
+      "offered": "sage",
+      "amount": 2,
+      "from": 1800,
+      "until": 4300
+    },
+    "expect": {
+      "selected": "glasshouse-desk"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "ingest-swap-funnel",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "sent": 22,
+        "opened": 19,
+        "confirmed": 13,
+        "remaining": 10,
+        "pending": 2
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "summer-seedlings",
+      "at": 123,
+      "receipt": "recovered",
+      "district": "river",
+      "wanted": "mint",
+      "offered": "sage",
+      "amount": 2,
+      "from": 1800,
+      "until": 4300
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "rank-plant-swap-windows",
+    "data": {
+      "scope": "summer-seedlings",
+      "at": 123,
+      "receipt": "recovered",
+      "district": "river",
+      "wanted": "mint",
+      "offered": "sage",
+      "amount": 2,
+      "from": 1800,
+      "until": 4300
+    },
+    "expect": {
+      "selected": "north-booth"
+    }
+  },
+  {
+    "action": "ingest-swap-funnel",
+    "data": {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "sent": 22,
+        "opened": 19,
+        "confirmed": 13,
+        "remaining": 10,
+        "pending": 2
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "summer-seedlings",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

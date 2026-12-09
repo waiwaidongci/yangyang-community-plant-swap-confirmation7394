@@ -1,0 +1,94 @@
+{
+  "edition": {
+    "name": "opening-edition",
+    "baseline": "glasshouse-desk",
+    "ttl": 90,
+    "budget": 175,
+    "min_sample": 1,
+    "scope_floor": 1,
+    "holdout_bp": 0,
+    "entries": [
+      {
+        "key": "glasshouse-desk",
+        "label": "glasshouse-desk public output",
+        "kinds": [
+          "sage"
+        ],
+        "offers": [
+          "mint"
+        ],
+        "districts": [
+          "river"
+        ],
+        "minimum": 1,
+        "from": 1200,
+        "until": 5400
+      },
+      {
+        "key": "north-booth",
+        "label": "north-booth public output",
+        "kinds": [
+          "sage"
+        ],
+        "offers": [
+          "mint"
+        ],
+        "districts": [
+          "river"
+        ],
+        "minimum": 1,
+        "from": 1000,
+        "until": 5900
+      },
+      {
+        "key": "partial-row"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "scope": "summer-seedlings",
+      "key": "glasshouse-desk",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "sent": 22,
+        "opened": 15,
+        "confirmed": 5,
+        "remaining": 7
+      }
+    },
+    {
+      "scope": "summer-seedlings",
+      "key": "north-booth",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "sent": 22,
+        "opened": 19,
+        "confirmed": 13,
+        "remaining": 10,
+        "pending": 2
+      }
+    }
+  ],
+  "request": {
+    "scope": "summer-seedlings",
+    "at": 110,
+    "receipt": "result-1",
+    "district": "river",
+    "wanted": "mint",
+    "offered": "sage",
+    "amount": 2,
+    "from": 1800,
+    "until": 4300
+  },
+  "disagreement": {
+    "opened": 8
+  },
+  "expected_cause": "funnel_order"
+}

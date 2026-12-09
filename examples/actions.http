@@ -1,0 +1,159 @@
+@base = http://127.0.0.1:19913
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-plant-swap-windows
+Content-Type: application/json
+
+{
+  "name": "opening-edition",
+  "baseline": "glasshouse-desk",
+  "ttl": 90,
+  "budget": 175,
+  "min_sample": 1,
+  "scope_floor": 1,
+  "holdout_bp": 0,
+  "entries": [
+    {
+      "key": "glasshouse-desk",
+      "label": "glasshouse-desk public output",
+      "kinds": [
+        "sage"
+      ],
+      "offers": [
+        "mint"
+      ],
+      "districts": [
+        "river"
+      ],
+      "minimum": 1,
+      "from": 1200,
+      "until": 5400
+    },
+    {
+      "key": "north-booth",
+      "label": "north-booth public output",
+      "kinds": [
+        "sage"
+      ],
+      "offers": [
+        "mint"
+      ],
+      "districts": [
+        "river"
+      ],
+      "minimum": 1,
+      "from": 1000,
+      "until": 5900
+    },
+    {
+      "key": "partial-row"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-swap-windows
+Content-Type: application/json
+
+{
+  "edition": 1,
+  "epoch": 0,
+  "at": 80
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/bind-swap-roster
+Content-Type: application/json
+
+{
+  "scope": "summer-seedlings",
+  "key": "glasshouse-desk",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-swap-funnel
+Content-Type: application/json
+
+{
+  "scope": "summer-seedlings",
+  "key": "glasshouse-desk",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 1,
+  "at": 100,
+  "payload": {
+    "sent": 22,
+    "opened": 15,
+    "confirmed": 5,
+    "remaining": 7
+  }
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/bind-swap-roster
+Content-Type: application/json
+
+{
+  "scope": "summer-seedlings",
+  "key": "north-booth",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-swap-funnel
+Content-Type: application/json
+
+{
+  "scope": "summer-seedlings",
+  "key": "north-booth",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 2,
+  "at": 100,
+  "payload": {
+    "sent": 22,
+    "opened": 19,
+    "confirmed": 13,
+    "remaining": 10,
+    "pending": 2
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/rank-plant-swap-windows
+Content-Type: application/json
+
+{
+  "scope": "summer-seedlings",
+  "at": 110,
+  "receipt": "result-1",
+  "district": "river",
+  "wanted": "mint",
+  "offered": "sage",
+  "amount": 2,
+  "from": 1800,
+  "until": 4300
+}
