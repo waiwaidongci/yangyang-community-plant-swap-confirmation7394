@@ -5,6 +5,9 @@ from ..codec import encode, payload_hash
 from ..errors import ServiceError
 from .editions import identifier, integer, switch
 
+#: Cumulative funnel counters protected against cross-ticket rewinds.
+CUMULATIVE_FIELDS = ('sent', 'opened', 'confirmed')
+
 
 def configure(db):
     db.execute('''CREATE TABLE IF NOT EXISTS source_binding(
@@ -108,6 +111,44 @@ def report(db, data):
     grouped = [{'generation': generation, 'frames': [dict(row) for row in group]}
                for generation, group in groupby(rows, key=lambda row: row['generation'])]
     return {'scope': scope, 'key': key, 'generations': grouped}
+
+
+def prior_cumulative_max(db, scope, key, generation, head_sequence, at):
+    """Largest cumulative counter values among the earlier original tickets.
+
+    Only committed, usable frames of the same binding generation visible at
+    ``at`` count. This is the authority used to detect a report that rewinds
+    the shift's cumulative totals (e.g. five confirmed exchanges then three).
+    """
+    rows = db.execute('''SELECT body FROM live_frame
+        WHERE scope=? AND item=? AND generation=? AND sequence<? AND at<=?
+          AND status='usable' ORDER BY sequence ASC''',
+        (scope, key, generation, head_sequence, at)).fetchall()
+    highest = {}
+    for row in rows:
+        values = json.loads(row['body'])
+        if not isinstance(values, dict):
+            continue
+        for field in CUMULATIVE_FIELDS:
+            value = values.get(field)
+            if type(value) is int:
+                highest[field] = max(highest.get(field, value), value)
+    return highest
+
+
+def ticket_series(db, scope, key, generation, at):
+    """All original tickets of a generation visible at ``at``, oldest first."""
+    rows = db.execute('''SELECT sequence, at, schema, status, body
+        FROM live_frame WHERE scope=? AND item=? AND generation=? AND at<=?
+        ORDER BY sequence ASC''', (scope, key, generation, at)).fetchall()
+    tickets = []
+    for row in rows:
+        ticket = {'sequence': row['sequence'], 'at': row['at'], 'schema': row['schema'],
+                  'status': row['status']}
+        if row['status'] == 'usable':
+            ticket['values'] = json.loads(row['body'])
+        tickets.append(ticket)
+    return tickets
 
 
 def watermark(db, scope):

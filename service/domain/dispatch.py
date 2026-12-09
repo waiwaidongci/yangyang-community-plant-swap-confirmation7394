@@ -26,12 +26,19 @@ def configure(db):
 
 def evaluate(db, request, active, policy):
     candidate_status = {}
+    conservation = {}
     for key in active['entries']:
         candidate_status[key] = live_sources.view(db, request['scope'], key, request['at'], active['ttl'])
+        status = candidate_status[key]
+        if status.get('state') == 'fresh':
+            prior_max = live_sources.prior_cumulative_max(
+                db, request['scope'], key, status['generation'], status['sequence'], request['at'])
+            if policy.cumulative_regressions(status['values'], prior_max):
+                conservation[key] = ['funnel_order']
     history = events.current(db, request['scope'], active['epoch'], request['at'])
     digest = blake2s(f"{active['edition']}:{policy.assignment_key(request)}".encode(), digest_size=8).digest()
     bucket = int.from_bytes(digest, 'big') % 10_000
-    ranked = policy.select(active, request['input'], candidate_status, history, bucket)
+    ranked = policy.select(active, request['input'], candidate_status, history, bucket, conservation)
     return {'edition': active['edition'], 'epoch': active['epoch'], 'bucket': bucket,
             'selected': ranked[0]['key'] if ranked else None, 'results': ranked,
             'sources': {key: {k: v for k, v in state.items() if k != 'values'}

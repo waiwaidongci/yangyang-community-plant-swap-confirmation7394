@@ -97,6 +97,9 @@ def preview(data):
 LABELS = ('swap_confirmed', 'invite_expired', 'counterpart_declined')
 WINDOW = 3600
 SHADOW = False
+#: Cumulative funnel counters whose totals may never fall across the tickets
+#: of one shift (the five-household-then-three report is a rewind of these).
+CUMULATIVE_FIELDS = ('sent', 'opened', 'confirmed')
 ACTIONS = dict(stage='stage-plant-swap-windows', publish='publish-swap-windows', bind='bind-swap-roster',
                observe='ingest-swap-funnel', decide='rank-plant-swap-windows', feedback='record-plant-swap-outcome')
 
@@ -138,21 +141,44 @@ def invariant(item, frame, request):
     return codes
 
 
-def qualified(row, request, frame):
+def cumulative_regressions(values, prior_max, fields=CUMULATIVE_FIELDS):
+    """Compare the newest ticket against the largest earlier cumulative totals.
+
+    A cumulative counter reported below the best original ticket of the same
+    shift is a rewind (e.g. five confirmed exchanges followed by a report of
+    three). Returns structured regression rows; the caller maps them onto the
+    shared ``funnel_order`` cause code.
+    """
+    regressions = []
+    for field in fields:
+        current = values.get(field)
+        previous = prior_max.get(field)
+        if type(current) is int and type(previous) is int and current < previous:
+            regressions.append({'code': 'cumulative_regression', 'field': field,
+                                'current': current, 'previous_max': previous})
+    return regressions
+
+
+def qualified(row, request, frame, extra_codes=None):
     if request['segment'] not in row['districts'] or request['wanted'] not in row['offers'] or request['offered'] not in row['kinds']:
         return False
     if not row['from'] <= request['from'] < request['until'] <= row['until']:
         return False
-    if invariant(row, frame, request):
+    codes = invariant(row, frame, request)
+    for code in extra_codes or ():
+        if code not in codes:
+            codes.append(code)
+    if codes:
         return False
     counts = frame['values']
     return counts['remaining'] - counts['pending'] >= max(request['amount'], row['minimum'])
 
 
-def select(active, ask, sources, history, bucket):
+def select(active, ask, sources, history, bucket, conservation=None):
     ranked = []
     for key, row in active['entries'].items():
-        if not qualified(row, ask, sources[key]):
+        extra = (conservation or {}).get(key, [])
+        if not qualified(row, ask, sources[key], extra):
             continue
         model, n = events.segment_rate(history.get(key, {}), ask['segment'], LABELS)
         values = sources[key]['values']
